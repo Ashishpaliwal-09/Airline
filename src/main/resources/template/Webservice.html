@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Check-In</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 50%;
+            margin: 100px auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Web Check-In</h1>
+        <form id="checkinForm" action="/web-checkin/check-in" method="POST">
+            <!-- Passenger ID -->
+            <label for="passengerId">Passenger ID:</label>
+            <input type="text" id="passengerId" name="userId" required>
+
+            <!-- Flight ID -->
+            <label for="flightId">Flight ID:</label>
+            <input type="text" id="flightId" name="flightId" required>
+
+            <!-- Seat ID -->
+            <label for="seatId">Seat ID:</label>
+            <input type="text" id="seatId" name="seatId" required>
+
+            <!-- Baggage Details (Weight) -->
+            <label for="baggageWeight">Baggage Weight (kg):</label>
+            <input type="number" id="baggageWeight" name="baggageWeight" required>
+
+            <!-- Additional Fee -->
+            <label for="additionalFee">Additional Fee (if any):</label>
+            <input type="number" id="additionalFee" name="additionalFee">
+
+            <!-- Submit Button -->
+            <button type="submit">Check In</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('checkinForm');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault(); // Prevent default form submission
+
+            const userId = document.getElementById('passengerId').value;
+            const flightId = document.getElementById('flightId').value;
+            const seatId = document.getElementById('seatId').value;
+            const baggageWeight = document.getElementById('baggageWeight').value;
+            const additionalFee = document.getElementById('additionalFee').value || 0;
+
+            const baggageList = [
+                {
+                    weight: baggageWeight,
+                    additionalFee: additionalFee,
+                    status: "Checked-In"
+                }
+            ];
+
+            try {
+                const response = await fetch(`/web-checkin/check-in/${userId}/${flightId}?seatId=${seatId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(baggageList)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    alert("Check-in successful! Boarding Pass: " + data.qrCode);
+                } else {
+                    alert("Check-in failed!");
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert("An error occurred. Please try again.");
+            }
+        });
+    </script>
+
+</body>
+</html>
